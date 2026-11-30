@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AUTOMATA</title>
+  <meta name="description" content="AUTOMATA — une machine futuriste interactive à explorer : démarrage, moteur, vue éclatée, composants et flux d'énergie.">
+  <meta name="theme-color" content="#08090a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans+Condensed:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles/main.css">
+
+  <!-- Dépendances chargées en modules ES depuis le CDN : aucune étape de build. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+      "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+    }
+  }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="stage" aria-label="Machine AUTOMATA en 3D. Glisser pour faire pivoter, cliquer sur une pièce pour l'inspecter."></canvas>
+<div class="vignette"></div>
+<div id="tags"></div>
+<div id="tip"></div>
+
+<header class="hud">
+  <div class="brand"><i></i>AUTOMATA</div>
+  <nav class="chapters" aria-label="Chapitres">
+    <a href="#init" data-ch="init"><span class="n">01</span><span class="lbl">Initialization</span></a>
+    <a href="#core" data-ch="core"><span class="n">02</span><span class="lbl">Core Engine</span></a>
+    <a href="#exploded" data-ch="exploded"><span class="n">03</span><span class="lbl">Exploded View</span></a>
+    <a href="#components" data-ch="components"><span class="n">04</span><span class="lbl">Components</span></a>
+    <a href="#system" data-ch="system"><span class="n">05</span><span class="lbl">System</span></a>
+  </nav>
+  <div class="readout">
+    <span class="st">État <b id="hudState">Inactif</b></span>
+    <span>Turbine <b id="hudRpm">0</b> tr/min</span>
+    <span class="opt">Cœur <b id="hudTemp">22</b> °C</span>
+  </div>
+</header>
+
+<main>
+  <!-- 01 -->
+  <section class="ch" id="init" aria-label="Initialization">
+    <div class="hero">
+      <div class="hero-top">
+        <span>Série <b>AX-7</b></span><span>Machine autonome</span><span>Prototype <b>2026</b></span><span>Masse <b>8,6 t</b></span>
+      </div>
+      <h1 id="title" aria-label="AUTOMATA"><span>A</span><span>U</span><span>T</span><span class="a">O</span><span>M</span><span>A</span><span>T</span><span>A</span></h1>
+      <div class="hero-bottom">
+        <p class="tagline">Une machine vivante, faite d'engrenages, de pistons et de lumière. Faites défiler pour la démarrer, la démonter pièce par pièce et suivre l'énergie qui la traverse.</p>
+        <div class="bootlog" id="bootlog" aria-live="polite"></div>
+      </div>
+      <div class="row">
+        <button class="btn" data-go="core">Explorer la machine ↓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="ch" id="core" aria-label="Core Engine">
+    <div class="panel">
+      <div class="eyebrow"><span><b>02</b> / Core Engine</span><span>AX-7 · Régime nominal</span></div>
+      <h2>Le moteur complet</h2>
+      <p>Huit sous-ensembles tournent ensemble autour d'un noyau d'énergie. La couronne entraîne trois satellites, trois vérins battent à 4 Hz et la turbine aspire au sommet.</p>
+      <div class="gauges">
+        <div class="gauge"><span>Turbine</span><b id="gRpm">0<small>tr/min</small></b></div>
+        <div class="gauge"><span>Couple</span><b id="gTorque">0<small>N·m</small></b></div>
+        <div class="gauge"><span>Noyau</span><b id="gTemp">0<small>°C</small></b></div>
+      </div>
+      <div class="hint">Glisser pour faire pivoter la machine</div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="ch" id="exploded" aria-label="Exploded View">
+    <div class="panel">
+      <div class="eyebrow"><span><b>03</b> / Exploded View</span><span id="pieceCount">— pièces</span></div>
+      <h2>Vue éclatée</h2>
+      <p>Chaque pièce quitte son logement sur sa propre trajectoire. Continuez à défiler pour écarter les sous-ensembles, ou reconstruisez la machine d'un clic.</p>
+      <div class="meter">
+        <div class="meter-head"><span>Décomposition</span><b id="explodeVal">0 %</b></div>
+        <div class="bar"><i id="explodeBar"></i></div>
+        <div class="ticks"><span>Assemblé</span><span>Éclaté</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnRebuild">Reconstruire</button>
+        <button class="btn ghost" id="btnExplode">Décomposer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="ch" id="components" aria-label="Components">
+    <div class="panel">
+      <div class="eyebrow"><span><b>04</b> / Components</span><span>Cliquer une pièce</span></div>
+      <div class="complist" id="complist" role="listbox" aria-label="Composants"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="ch" id="system" aria-label="System">
+    <div class="panel">
+      <div class="eyebrow"><span><b>05</b> / System</span><span>Vue en transparence</span></div>
+      <h2>Circulation d'énergie</h2>
+      <p>Le carter devient transparent. Chaque particule représente 2 kJ de fluide chaud quittant le noyau, traversant les vérins et remontant vers la turbine.</p>
+      <ol class="flow" id="flow">
+        <li>Noyau réacteur<span>480 kW</span></li>
+        <li>Réseau de conduits<span>14 L/s</span></li>
+        <li>Bloc pistons<span>210 bar</span></li>
+        <li>Train d'engrenages<span>2 : 1</span></li>
+        <li>Turbine axiale<span>3 200 tr/min</span></li>
+        <li>Unité de contrôle<span>1 kHz</span></li>
+      </ol>
+      <div class="tele">
+        <figure><figcaption>Puissance <b id="tPwr">0</b></figcaption><canvas id="cPwr"></canvas></figure>
+        <figure><figcaption>Débit <b id="tFlow">0</b></figcaption><canvas id="cFlow"></canvas></figure>
+        <figure><figcaption>Temp. <b id="tTemp">0</b></figcaption><canvas id="cTemp"></canvas></figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="end">
+    <div><div class="mark">AUTOMATA</div><small>Séquence terminée · Système nominal</small></div>
+    <button class="btn ghost" id="btnRestart">Redémarrer la séquence</button>
+  </div>
+</footer>
+</body>
+</html>
