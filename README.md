@@ -1,5 +1,7 @@
 # AUTOMATA
 
+**🌐 Voir le site en ligne : [https://estebanbaigts.github.io/Automata/](https://estebanbaigts.github.io/Automata/)**
+
 Site vitrine immersif autour d'une machine futuriste entièrement interactive.
 On la regarde démarrer, on la fait tourner, on la démonte pièce par pièce,
 on inspecte ses composants et on suit l'énergie qui la traverse.
